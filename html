@@ -1,0 +1,1198 @@
+<!DOCTYPE html>  
+<html lang="id">  
+<head>  
+    <meta charset="UTF-8">  
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">  
+    <title>Game Cari Kata Peduli Sampah</title>  
+    <link rel="preconnect" href="https://fonts.googleapis.com">  
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>  
+    <link href="https://fonts.googleapis.com/css2?family=DynaPuff:wght@400..700&family=Segoe+UI:wght@400;600;700;800&display=swap" rel="stylesheet">  
+    <style>  
+    :root {  
+        --bg-gradient: linear-gradient(135deg, #52b788 0%, #1b4332 100%);  
+        --card-bg: #f8f9fa;   
+        --text-main: #1b4332;   
+        --grid-gradient: linear-gradient(135deg, #d8f3dc 0%, #b7e4c7 50%, #74c69d 100%);  
+        --cell-text: #1b4332;  
+        --selected: #2d6a4f;   
+        --shadow: 0 16px 40px rgba(27, 67, 50, 0.4);  
+    }  
+
+    body {  
+        font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;  
+        background: var(--bg-gradient);  
+        background-image: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 90" opacity="0.2"><g fill="%23ffffff"><circle cx="30" cy="30" r="12"/><circle cx="160" cy="25" r="18"/><circle cx="95" cy="65" r="15"/><path d="M50,20 Q60,5 70,20 T90,20" stroke="%23ffffff" stroke-width="3" fill="none"/></g></svg>'), var(--bg-gradient);  
+        background-repeat: no-repeat, no-repeat;  
+        background-position: center center, center center;  
+        background-size: 115% auto, 100% 100%;  
+        color: var(--text-main);  
+        margin: 0;  
+        padding: 10px;  
+        min-height: 100vh;  
+        display: flex;  
+        flex-direction: column;  
+        align-items: center;  
+        justify-content: center;  
+        box-sizing: border-box;  
+        overflow-x: hidden;  
+        position: relative;  
+    }  
+
+    .stars-container {  
+        position: absolute;  
+        top: 0; left: 0; width: 100%; height: 100%;  
+        pointer-events: none;  
+        z-index: 1;  
+        overflow: hidden;  
+    }  
+
+    .star {  
+        position: absolute;  
+        fill: #ffffff;  
+        opacity: 0;  
+        filter: drop-shadow(0 0 6px rgba(255, 255, 255, 0.9));  
+    }  
+
+    .star-1 { top: 12%; left: 15%; width: 26px; animation: twinkle 3s infinite ease-in-out; }  
+    .star-2 { top: 22%; right: 12%; width: 34px; animation: twinkle 4s infinite ease-in-out 1s; }  
+    .star-3 { top: 72%; left: 8%; width: 32px; animation: twinkle 3.5s infinite ease-in-out 0.5s; }  
+    .star-4 { bottom: 15%; right: 14%; width: 28px; animation: twinkle 4.5s infinite ease-in-out 1.5s; }  
+    .star-5 { top: 48%; left: 85%; width: 22px; animation: twinkle 3.2s infinite ease-in-out 2s; }  
+    .star-6 { bottom: 45%; left: 6%; width: 24px; animation: twinkle 3.8s infinite ease-in-out 0.7s; }  
+
+    @keyframes twinkle {  
+        0%, 100% { opacity: 0.1; transform: scale(0.8) rotate(0deg); }  
+        50% { opacity: 0.9; transform: scale(1.1) rotate(45deg); }  
+    }  
+
+    .container {  
+        background: var(--card-bg);  
+        padding: 22px 18px;  
+        border-radius: 24px;  
+        box-shadow: var(--shadow);  
+        max-width: 450px;  
+        width: 100%;  
+        display: flex;  
+        flex-direction: column;  
+        align-items: center;  
+        box-sizing: border-box;  
+        position: relative;  
+        z-index: 2;  
+        border: 4px solid #2d6a4f;   
+    }  
+
+    .header-container {  
+        width: 100%;  
+        display: flex;  
+        justify-content: space-between;  
+        align-items: center;  
+        margin-bottom: 14px;  
+        gap: 10px;  
+        box-sizing: border-box;  
+    }  
+
+    h1 {  
+        font-family: 'DynaPuff', cursive, sans-serif;  
+        font-size: 1.55rem;   
+        margin: 0;  
+        color: #1b4332;  
+        font-weight: 700;  
+        letter-spacing: 0.3px;  
+        text-align: left;  
+        flex: 1;  
+        transform: rotate(-0.5deg);  
+        text-shadow:   
+            1px 1px 0px #fff,  
+            2px 2px 0px #b7e4c7,  
+            3px 3px 0px #40916c,  
+            4px 4px 6px rgba(0,0,0,0.15);  
+        animation: titlePulse 2s ease-in-out infinite alternate;  
+    }  
+
+    @keyframes titlePulse {  
+        from { transform: rotate(-0.95deg) scale(0.95); }  
+        to { transform: rotate(1.0deg) scale(1.0); }  
+    }  
+
+    .btn-audio {  
+        background: #d8f3dc;  
+        border: 2px solid #74c69d;  
+        font-size: 1.1rem;  
+        padding: 6px 10px;  
+        border-radius: 12px;  
+        cursor: pointer;  
+        box-shadow: 0 3px 0px #74c69d;  
+        transition: all 0.1s;  
+        flex-shrink: 0;  
+    }  
+
+    .btn-audio:active {  
+        transform: translateY(2px);  
+        box-shadow: 0 1px 0px #74c69d;  
+    }  
+
+    .music-playlist {  
+        display: flex;  
+        gap: 5px;  
+        width: 100%;  
+        margin-bottom: 10px;  
+        justify-content: center;  
+        background: #edf2f7;  
+        padding: 6px;  
+        border-radius: 14px;  
+        box-sizing: border-box;  
+    }  
+
+    .btn-track {  
+        flex: 1;  
+        padding: 6px 4px;  
+        font-size: 0.75rem;  
+        font-weight: bold;  
+        border: 1px solid #cbd5e1;  
+        background: #fff;  
+        color: #475569;  
+        border-radius: 8px;  
+        cursor: pointer;  
+        transition: all 0.2s;  
+    }  
+
+    .btn-track.active {  
+        background: #2d6a4f;  
+        color: #fff;  
+        border-color: #1b4332;  
+        box-shadow: inset 0 2px 4px rgba(0,0,0,0.15);  
+    }  
+
+    .theme-selector, .puzzle-selector {  
+        display: flex;  
+        gap: 8px;  
+        width: 100%;  
+        margin: 5px 0 12px 0;  
+    }  
+
+    .btn-theme {  
+        flex: 1;  
+        padding: 10px 6px;  
+        border: 2px solid #95d5b2;  
+        background: #fff;  
+        color: #2d6a4f;  
+        font-weight: bold;  
+        font-size: 0.82rem;  
+        border-radius: 12px;  
+        cursor: pointer;  
+        transition: all 0.2s cubic-bezier(0.175, 0.885, 0.32, 1.275);  
+        box-shadow: 0 4px 0px #95d5b2;  
+    }  
+
+    .btn-theme:active {  
+        transform: translateY(3px);  
+        box-shadow: 0 1px 0px #95d5b2;  
+    }  
+
+    .btn-theme.active {  
+        background: #2d6a4f;  
+        color: #fff;  
+        border-color: #1b4332;  
+        box-shadow: 0 4px 0px #1b4332;  
+    }  
+
+    .btn-kamus {  
+        background: #fff3cd;  
+        color: #856404;  
+        border-color: #ffeeba;  
+        box-shadow: 0 4px 0px #ffeeba;  
+    }  
+
+    .btn-kamus:active {  
+        box-shadow: 0 1px 0px #ffeeba;  
+    }  
+
+    .controls-row {  
+        display: flex;  
+        width: 100%;  
+        justify-content: space-between;  
+        align-items: center;  
+        margin-bottom: 14px;  
+        gap: 10px;  
+    }  
+
+    .score-board {  
+        font-size: 0.85rem;  
+        font-weight: 700;  
+        color: #1b4332;  
+        background: #d8f3dc;  
+        border: 2px solid #74c69d;  
+        padding: 6px 12px;  
+        border-radius: 12px;  
+        flex-grow: 1;  
+        font-family: monospace;  
+    }  
+
+    .btn-hint {  
+        background: #ffb74d;  
+        border: 2px solid #f57c00;  
+        color: #5d4037;  
+        padding: 6px 14px;  
+        font-weight: bold;  
+        font-size: 0.85rem;  
+        border-radius: 12px;  
+        cursor: pointer;  
+        box-shadow: 0 3px 0px #f57c00;  
+        transition: all 0.1s;  
+    }  
+
+    .btn-hint:active {  
+        transform: translateY(2px);  
+        box-shadow: 0 1px 0px #f57c00;  
+    }  
+
+    .btn-hint:disabled {  
+        background: #e0e0e0;  
+        border-color: #9e9e9e;  
+        color: #9e9e9e;  
+        box-shadow: none;  
+        cursor: not-allowed;  
+        transform: none;  
+    }  
+
+    .grid-container {  
+        display: grid;  
+        grid-template-columns: repeat(15, 1fr);  
+        gap: 3px;  
+        width: 100%;  
+        aspect-ratio: 1;  
+        margin-bottom: 14px;  
+        user-select: none;  
+        background: var(--grid-gradient);  
+        padding: 5px;  
+        border-radius: 14px;  
+        box-sizing: border-box;  
+        box-shadow: inset 0 4px 10px rgba(0,0,0,0.15), 0 4px 12px rgba(0,0,0,0.05);  
+    }  
+
+    .cell {  
+        display: flex;  
+        align-items: center;  
+        justify-content: center;  
+        font-weight: 800;  
+        font-size: 0.9rem;  
+        background: rgba(255, 255, 255, 0.55);  
+        color: var(--cell-text);  
+        border-radius: 5px;  
+        cursor: pointer;  
+        transition: all 0.15s ease;  
+        text-shadow: 1px 1px 0px rgba(255,255,255,0.6);  
+    }  
+
+    .cell:hover {  
+        background: rgba(255, 255, 255, 0.85);  
+        transform: scale(1.05);  
+    }  
+
+    .cell.selected {  
+        background-color: var(--selected) !important;  
+        color: white !important;  
+        transform: scale(1.1) rotate(4deg);  
+        box-shadow: 0 4px 8px rgba(27, 67, 50, 0.5);  
+        text-shadow: none;  
+        z-index: 5;  
+    }  
+
+    .cell.found {  
+        color: white !important;  
+        box-shadow: none;  
+        text-shadow: 1px 1px 2px rgba(0,0,0,0.3);  
+    }  
+
+    .cell.flash-anim {  
+        animation: flashEffect 0.2s ease 3;  
+    }  
+
+    @keyframes flashEffect {  
+        0%, 100% { opacity: 1; transform: scale(1); }  
+        50% { opacity: 0.4; transform: scale(1.15); }  
+    }  
+
+    .cell.hint-highlight {  
+        animation: hintPulse 0.4s infinite alternate;  
+        background-color: #d00000 !important;  
+        color: white !important;  
+        border: 2px solid #ffb74d;  
+        text-shadow: none;  
+    }  
+
+    @keyframes hintPulse {  
+        from { transform: scale(1); }  
+        to { transform: scale(1.2); box-shadow: 0 0 12px #d00000; }  
+    }  
+
+    .word-list {  
+        display: flex;  
+        flex-wrap: wrap;  
+        gap: 6px;  
+        justify-content: center;  
+        margin-bottom: 14px;  
+        width: 100%;  
+    }  
+
+    .word-item {  
+        padding: 5px 12px;  
+        background: #fff;  
+        border: 1px solid #74c69d;  
+        border-radius: 30px;  
+        font-size: 0.75rem;  
+        font-weight: 700;  
+        color: #2d6a4f;  
+        transition: all 0.3s;  
+        box-shadow: 0 2px 4px rgba(0,0,0,0.05);  
+    }  
+
+    .word-item.found {  
+        text-decoration: line-through;  
+        opacity: 0.6;  
+    }  
+
+    .info-panel {  
+        width: 100%;  
+        background: #e8f5e9;  
+        border-left: 5px solid #2e7d32;  
+        padding: 12px;  
+        border-radius: 10px;  
+        box-sizing: border-box;  
+        min-height: 80px;  
+        font-size: 0.8rem;  
+        line-height: 1.4;  
+        box-shadow: 0 2px 6px rgba(0,0,0,0.03);  
+        margin-bottom: 14px;  
+    }  
+
+    .info-title {  
+        font-weight: 800;  
+        color: #2e7d32;  
+        margin-bottom: 3px;  
+        text-transform: uppercase;  
+        letter-spacing: 0.5px;  
+    }  
+
+    .info-text {  
+        color: #1b5e20;  
+    }  
+
+    .watermark {  
+        font-size: 0.65rem;  
+        color: rgba(255, 255, 255, 0.7);  
+        margin-top: 8px;  
+        letter-spacing: 0.5px;  
+        text-transform: lowercase;  
+        z-index: 2;  
+    }  
+
+    #confettiCanvas {  
+        position: fixed;  
+        top: 0;  
+        left: 0;  
+        width: 100vw;  
+        height: 100vh;  
+        pointer-events: none;  
+        z-index: 99;  
+    }  
+
+    .overlay {  
+        position: fixed;  
+        top: 0; left: 0; width: 100vw; height: 100vh;  
+        background: rgba(0,0,0,0.5);  
+        z-index: 100;  
+        display: none;  
+        align-items: center;  
+        justify-content: center;  
+        backdrop-filter: blur(4px);  
+    }  
+
+    .modal-box {  
+        background: #f8f9fa;  
+        border: 4px solid #2d6a4f;  
+        border-radius: 16px;  
+        padding: 25px;  
+        max-width: 360px;  
+        width: 85%;  
+        max-height: 80vh;  
+        overflow-y: auto;  
+        box-shadow: 0 10px 30px rgba(0,0,0,0.3);  
+        animation: popIn 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);  
+        box-sizing: border-box;  
+    }  
+
+    @keyframes popIn {  
+        from { transform: scale(0.7); opacity: 0; }  
+        to { transform: scale(1); opacity: 1; }  
+    }  
+
+    .modal-box h2 {   
+        color: #2d6a4f;   
+        margin: 0 0 15px 0;   
+        font-size: 1.5rem;   
+        font-family: 'DynaPuff', cursive;   
+        text-align: center;  
+    }  
+
+    .kamus-item {  
+        background: #fff;  
+        border: 1px solid #cbd5e1;  
+        border-radius: 10px;  
+        padding: 10px;  
+        margin-bottom: 10px;  
+        font-size: 0.85rem;  
+    }  
+
+    .kamus-word {  
+        font-weight: 800;  
+        color: #1b4332;  
+        margin-bottom: 4px;  
+    }  
+
+    .btn-close {  
+        display: block;  
+        width: 100%;  
+        background: #e74c3c;  
+        color: white;  
+        border: none;  
+        padding: 10px;  
+        font-weight: bold;  
+        border-radius: 10px;  
+        cursor: pointer;  
+        margin-top: 15px;  
+        box-shadow: 0 3px 0 #c0392b;  
+    }  
+
+    .btn-close:active {  
+        transform: translateY(2px);  
+        box-shadow: 0 1px 0 #c0392b;  
+    }  
+
+    .btn-mode-pink {  
+        width: 100%;   
+        padding: 12px;  
+        background: #ff85a2;   
+        color: #fff;  
+        border: 3px solid #ff477e;  
+        font-weight: 800;  
+        font-size: 1rem;  
+        border-radius: 16px;  
+        cursor: pointer;  
+        transition: all 0.15s ease;  
+        box-shadow: 0 5px 0px #ff477e, 0 4px 10px rgba(0,0,0,0.1);  
+        box-sizing: border-box;  
+        font-family: 'Segoe UI', sans-serif;  
+        letter-spacing: 0.5px;  
+    }  
+
+    .btn-mode-pink:active {  
+        transform: translateY(4px);  
+        box-shadow: 0 1px 0px #ff477e;  
+    }  
+
+    .btn-mode-pink.back-mode {  
+        background: #40916c;  
+        border-color: #1b4332;  
+        box-shadow: 0 5px 0px #1b4332, 0 4px 10px rgba(0,0,0,0.1);  
+    }  
+    .btn-mode-pink.back-mode:active {  
+        box-shadow: 0 1px 0px #1b4332;  
+    }  
+
+    .puzzle-container {  
+        display: grid;  
+        grid-template-columns: repeat(3, 1fr);  
+        gap: 5px;  
+        width: 100%;  
+        aspect-ratio: 1;  
+        margin-bottom: 14px;  
+        background: #e2e8f0;  
+        padding: 8px;  
+        border-radius: 14px;  
+        box-sizing: border-box;  
+        box-shadow: inset 0 4px 10px rgba(0,0,0,0.15);  
+    }  
+
+    .puzzle-piece {  
+        background-size: 300% 300%;  
+        background-repeat: no-repeat;  
+        border-radius: 8px;  
+        cursor: pointer;  
+        transition: all 0.2s ease;  
+        box-shadow: inset 0 0 0 1px rgba(255,255,255,0.3), 0 2px 4px rgba(0,0,0,0.15);  
+        display: flex;  
+        align-items: center;  
+        justify-content: center;  
+    }  
+
+    .puzzle-piece.empty {  
+        background: #ffffff !important;  
+        box-shadow: inset 0 2px 6px rgba(0,0,0,0.1), 0 0 10px rgba(255,255,255,0.8) !important;  
+        cursor: default;  
+        border: 2px dashed #cbd5e1;  
+    }  
+
+    .info-panel.puzzle-info {  
+        background: #fff3e0;  
+        border-left: 5px solid #ef6c00;  
+    }  
+    .info-panel.puzzle-info .info-title {  
+        color: #ef6c00;  
+    }  
+    .info-panel.puzzle-info .info-text {  
+        color: #e65100;  
+    }  
+</style>  
+</head>  
+<body>  
+
+<audio id="music1" src="fda8aaddc263a3a7240d090599d060d5_1797423060784.mp3" loop></audio>  
+<audio id="music2" src="94efa692b1fed3b841c1eb619400fe00_1797423201995.mp3" loop></audio>  
+<audio id="music3" src="81872da7ddd52b5b5da62ee39a7024a9.mp3" loop></audio>  
+<audio id="music4" src="c5f1c0a38efd54f10622908267cadbf5_1797423114230.mp3" loop></audio></audio>  
+
+<div class="stars-container">  
+    <svg class="star star-1" viewBox="0 0 24 24"><path d="M12 0L14.6 9.4L24 12L14.6 14.6L12 24L9.4 14.6L0 12L9.4 9.4Z"/></svg>  
+    <svg class="star star-2" viewBox="0 0 24 24"><path d="M12 0L14.6 9.4L24 12L14.6 14.6L12 24L9.4 14.6L0 12L9.4 9.4Z"/></svg>  
+    <svg class="star star-3" viewBox="0 0 24 24"><path d="M12 0L14.6 9.4L24 12L14.6 14.6L12 24L9.4 14.6L0 12L9.4 9.4Z"/></svg>  
+    <svg class="star star-4" viewBox="0 0 24 24"><path d="M12 0L14.6 9.4L24 12L14.6 14.6L12 24L9.4 14.6L0 12L9.4 9.4Z"/></svg>  
+    <svg class="star star-5" viewBox="0 0 24 24"><path d="M12 0L14.6 9.4L24 12L14.6 14.6L12 24L9.4 14.6L0 12L9.4 9.4Z"/></svg>  
+    <svg class="star star-6" viewBox="0 0 24 24"><path d="M12 0L14.6 9.4L24 12L14.6 14.6L12 24L9.4 14.6L0 12L9.4 9.4Z"/></svg>  
+</div>  
+
+<canvas id="confettiCanvas"></canvas>  
+
+<div class="container">  
+    <div class="header-container">  
+        <h1 id="gameTitle">Cari Kata Hijau</h1>  
+        <button class="btn-audio" id="audioBtn" onclick="toggleMusic()">🔇</button>  
+    </div>  
+
+    <div class="music-playlist">  
+        <button class="btn-track active" id="track1" onclick="changeTrack(1)">🎵 Lagu 1</button>  
+        <button class="btn-track" id="track2" onclick="changeTrack(2)">🎵 Lagu 2</button>  
+        <button class="btn-track" id="track3" onclick="changeTrack(3)">🎵 Lagu 3</button>  
+        <button class="btn-track" id="track4" onclick="changeTrack(4)">🎵 Lagu 4</button>  
+    </div>  
+
+    <!-- Pemilih Tema Cari Kata -->  
+    <div class="theme-selector" id="themeSelector">  
+        <button class="btn-theme active" id="btn-prinsip3r" onclick="switchTheme('prinsip3r')">♻️ Prinsip 3R</button>  
+        <button class="btn-theme" id="btn-aksihijau" onclick="switchTheme('aksihijau')">🌱 Aksi</button>  
+        <button class="btn-theme btn-kamus" id="btn-kamus-el" onclick="openKamus()">📖 Penjelasan</button>  
+    </div>  
+
+    <!-- Pilihan Gambar Puzzle (Hanya muncul di Mode Puzzle) -->  
+    <div class="puzzle-selector" id="puzzleSelector" style="display: none;">  
+        <button class="btn-theme active" id="btn-puz1" onclick="switchPuzzleImage('organik')">🌱 Organik</button>  
+        <button class="btn-theme" id="btn-puz2" onclick="switchPuzzleImage('anorganik')">♻️ Anorganik</button>  
+    </div>  
+
+    <div class="controls-row" id="controlRow">  
+        <div class="score-board" id="scoreBar">Progress: ⬜⬜⬜ 0/3</div>  
+        <button class="btn-hint" id="hintBtn" onclick="useHint()">💡 Hint (2)</button>  
+    </div>  
+
+    <!-- Wadah Grid Cari Kata -->  
+    <div class="grid-container" id="grid"></div>  
+
+    <!-- Wadah Grid Sliding Puzzle -->  
+    <div class="puzzle-container" id="puzzleGrid" style="display: none;"></div>  
+
+    <div class="word-list" id="wordList"></div>  
+
+    <!-- Panel Petunjuk / Penjelasan -->  
+    <div class="info-panel" id="infoPanel">  
+        <div class="info-title" id="infoTitle">Petunjuk</div>  
+        <div class="info-text" id="infoText">Tap huruf PERTAMA lalu tap huruf TERAKHIR dari kata peduli sampah yang kamu temukan!</div>  
+    </div>  
+
+    <!-- TOMBOL PANJANG DI BAWAH PETUNJUK -->  
+    <button class="btn-mode-pink" id="btnToggleMode" onclick="handleModeToggle()">🧩 Main Mode Puzzle</button>  
+</div>  
+
+<div class="watermark"><====hanifa dan virena kel.10====></div>  
+
+<!-- MODAL KAMUS PENJELASAN -->  
+<div class="overlay" id="kamusOverlay">  
+    <div class="modal-box">  
+        <h2 id="kamusTitle">📖 Kamus Lingkungan</h2>  
+        <div id="kamusContent"></div>  
+        <button class="btn-close" onclick="closeKamus()">Tutup</button>  
+    </div>  
+</div>  
+
+<!-- MODAL KEMENANGAN -->  
+<div class="overlay" id="winOverlay">  
+    <div class="modal-box" style="text-align: center;">  
+        <h2>🎉 HEBAT!</h2>  
+        <p id="winMessage" style="color: #1b4332; font-weight: 600; font-size: 0.95rem; margin: 0;">Kamu berhasil menyelesaikan tantangan hijau!</p>  
+    </div>  
+</div>  
+
+<script>  
+    const gameThemes = {  
+        prinsip3r: {  
+            title: "Tema Prinsip 3R",  
+            grid: [  
+                ['R','X','Y','Z','W','P','Q','R','S','T','U','V','D','A','J'],  
+                ['E','R','E','C','Y','C','L','E','I','T','B','C','A','D','E'],  
+                ['D','A','V','W','X','Y','Z','A','B','C','D','E','U','F','G'],  
+                ['U','B','R','O','P','Q','R','S','T','U','V','W','R','X','Y'],  
+                ['C','C','D','I','E','F','G','H','I','J','K','L','U','M','N'],  
+                ['E','Y','Z','A','W','B','C','D','E','F','G','H','L','I','J'],  
+                ['P','Q','R','S','T','R','U','V','W','X','Y','Z','A','A','B'],  
+                ['C','D','E','F','G','H','E','A','B','C','D','E','N','F','G'],  
+                ['H','I','J','K','L','M','N','U','O','P','Q','R','G','S','T'],  
+                ['U','V','W','X','Y','Z','A','B','S','C','D','E','X','Y','Z'],  
+                ['A','B','C','D','E','F','G','H','I','E','J','K','L','M','N'],  
+                ['K','O','M','P','O','S','U','V','W','X','J','E','M','A','K'],  
+                ['F','G','H','I','J','K','L','M','N','O','P','A','R','S','T'],  
+                ['A','B','C','D','E','F','G','H','I','J','K','L','Y','N','O'],  
+                ['P','Q','R','S','T','U','V','W','X','Y','Z','A','B','A','D']  
+            ],  
+            words: {  
+                "REDUCE": { color: "#2ecc71", coords: [[0,0], [5,0]], desc: "Mengurangi penggunaan barang sekali pakai yang berpotensi menjadi sampah, seperti membawa tas belanja sendiri." },  
+                "REUSE": { color: "#e74c3c", coords: [[6,5], [10,9]], desc: "Menggunakan kembali barang yang masih layak pakai, seperti memakai botol kaca selai untuk wadah bumbu." },  
+                "RECYCLE": { color: "#3498db", coords: [[1,1], [1,7]], desc: "Mendaur ulang sampah anorganik (plastik, kertas, kaleng) menjadi produk baru yang bermanfaat dan bernilai." }  
+            }  
+        },  
+        aksihijau: {  
+            title: "Tema Aksi",  
+            grid: [  
+                ['X','Y','Z','E','C','O','B','R','I','C','K','A','A','B','C'],  
+                ['D','E','F','G','H','I','J','K','L','M','N','O','P','Q','R'],  
+                ['T','U','M','B','L','E','R','S','T','U','V','W','X','Y','Z'],  
+                ['A','B','C','D','E','F','G','H','I','J','K','L','M','N','O'],  
+                ['P','Q','R','B','A','N','K','S','A','M','P','A','H','S','T'],  
+                ['U','V','W','X','Y','Z','A','B','C','D','E','F','G','H','I'],  
+                ['J','K','L','M','N','O','P','Q','R','S','T','U','V','W','X'],  
+                ['B','I','O','P','O','R','I','Y','Z','A','B','C','D','E','F'],  
+                ['G','H','I','J','K','L','M','N','O','P','Q','R','S','T','U'],  
+                ['V','W','X','Y','Z','A','B','C','D','E','F','G','H','I','J'],  
+                ['P','I','L','A','H','W','U','R','U','K','X','Y','Z','A','B'],  
+                ['P','Q','R','S','T','U','V','W','X','Y','Z','A','B','C','D'],  
+                ['E','F','G','H','I','J','K','L','M','N','O','P','Q','R','S'],  
+                ['T','U','V','W','X','Y','Z','A','B','C','D','E','F','G','H'],  
+                ['I','J','K','L','M','N','O','P','Q','R','S','T','U','V','W']  
+            ],  
+            words: {  
+                "ECOBRICK": { color: "#2ecc71", coords: [[0,3], [0,10]], desc: "Botol plastik yang diisi padat dengan limbah plastik bersih dan kering untuk dijadikan bahan bangunan ramah lingkungan." },  
+                "TUMBLER": { color: "#3498db", coords: [[2,0], [2,6]], desc: "Botol minum pribadi yang dipakai berulang kali untuk menekan timbulan sampah botol plastik kemasan." },  
+                "BANKSAMPAH": { color: "#e67e22", coords: [[4,3], [4,12]], desc: "Tempat pengumpulan dan pemilahan sampah kering yang dikelola layaknya perbankan untuk ditukar menjadi tabungan." },  
+                "BIOPORI": { color: "#9b59b6", coords: [[7,0], [7,6]], desc: "Lubang resapan silindris di tanah yang diisi sampah organik untuk menyuburkan tanah dan mencegah banjir." },  
+                "PILAH": { color: "#e74c3c", coords: [[10,0], [10,4]], desc: "Memisahkan sampah organik (basah) dan anorganik (kering) sejak dari rumah agar mudah diolah." }  
+            }  
+        }  
+    };  
+
+    const puzzleThemes = {  
+        organik: {  
+            title: "Puzzle Bank Sampah Organik",  
+            image: "tempat-sampah-vektor-hijau-untuk-organik_733406-217.jpg",  
+            descTitle: "Bank Sampah Organik",  
+            descText: "Pengelolaan sampah organik (sisa makanan, daun kering, sayur, dan buah) yang dikumpulkan dan diolah menjadi kompos atau eco-enzyme untuk mengurangi bau serta limbah TPA."  
+        },  
+        anorganik: {  
+            title: "Puzzle Bank Sampah Anorganik",  
+            image: "file_00000000c9b88211ab0864dd377f2091.png",  
+            descTitle: "Bank Sampah Anorganik",  
+            descText: "Pengelolaan sampah anorganik terpilah (plastik, botol, kertas, kardus, logam) yang ditabung warga untuk disalurkan ke proses daur ulang agar bernilai ekonomi."  
+        }  
+    };  
+
+    let activeTheme = 'prinsip3r';  
+    let activePuzzle = 'organik';  
+    let isPuzzleMode = false;  
+    let firstSelected = null;  
+    let score = 0;  
+    let foundWords = [];  
+    let hintsLeft = 2;   
+
+    let audioCtx = null;  
+    let isMusicPlaying = false;  
+    let currentTrackNum = 1;   
+
+    let puzzleState = [0, 1, 2, 3, 4, 5, 6, 7, 8];   
+    const correctPuzzleState = [0, 1, 2, 3, 4, 5, 6, 7, 8];  
+
+    function toggleMusic() {  
+        initAudio();  
+        const music = document.getElementById(`music${currentTrackNum}`);  
+        const audioBtn = document.getElementById('audioBtn');  
+
+        if (!isMusicPlaying) {  
+            music.play().then(() => {  
+                isMusicPlaying = true;  
+                audioBtn.innerText = '🔊';  
+            }).catch(err => {  
+                alert("Musik gagal diputar. Pastikan file audio tersedia.");  
+            });  
+        } else {  
+            music.pause();  
+            isMusicPlaying = false;  
+            audioBtn.innerText = '🔇';  
+        }  
+    }  
+
+    function changeTrack(trackNum) {  
+        if(currentTrackNum === trackNum) return;  
+        playSoundClick();  
+
+        const oldMusic = document.getElementById(`music${currentTrackNum}`);  
+        oldMusic.pause();  
+        oldMusic.currentTime = 0;  
+
+        document.getElementById(`track${currentTrackNum}`).classList.remove('active');  
+        currentTrackNum = trackNum;  
+        document.getElementById(`track${currentTrackNum}`).classList.add('active');  
+
+        if (isMusicPlaying) {  
+            const newMusic = document.getElementById(`music${currentTrackNum}`);  
+            newMusic.play().catch(() => {  
+                isMusicPlaying = false;  
+                document.getElementById('audioBtn').innerText = '🔇';  
+            });  
+        }  
+    }  
+
+    function initAudio() {  
+        if (!audioCtx) {  
+            audioCtx = new (window.AudioContext || window.webkitAudioContext)();  
+        }  
+    }  
+
+    function playSoundClick() {  
+        initAudio();  
+        const osc = audioCtx.createOscillator();  
+        const gain = audioCtx.createGain();  
+        osc.connect(gain);  
+        gain.connect(audioCtx.destination);  
+        osc.type = 'triangle';  
+        osc.frequency.setValueAtTime(800, audioCtx.currentTime);  
+        gain.gain.setValueAtTime(0.06, audioCtx.currentTime);  
+        gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.03);  
+        osc.start();  
+        osc.stop(audioCtx.currentTime + 0.03);  
+    }  
+
+    function playSoundSuccess() {  
+        initAudio();  
+        const now = audioCtx.currentTime;  
+        playTone(523.25, now, 0.1);   
+        playTone(659.25, now + 0.08, 0.12);   
+        playTone(783.99, now + 0.16, 0.25);   
+    }  
+
+    function playTone(freq, start, duration) {  
+        const osc = audioCtx.createOscillator();  
+        const gain = audioCtx.createGain();  
+        osc.connect(gain);  
+        gain.connect(audioCtx.destination);  
+        osc.type = 'sine';  
+        osc.frequency.setValueAtTime(freq, start);  
+        gain.gain.setValueAtTime(0.08, start);  
+        gain.gain.linearRampToValueAtTime(0.001, start + duration);  
+        osc.start(start);  
+        osc.stop(start + duration);  
+    }  
+
+    const canvas = document.getElementById("confettiCanvas");  
+    const ctx = canvas.getContext("2d");  
+    let confettiParticles = [];  
+    let animationFrameId = null;  
+
+    function resizeCanvas() {  
+        canvas.width = window.innerWidth;  
+        canvas.height = window.innerHeight;  
+    }  
+    window.addEventListener("resize", resizeCanvas);  
+    resizeCanvas();  
+
+    class ConfettiParticle {  
+        constructor() {  
+            this.x = Math.random() * canvas.width;  
+            this.y = -10 - (Math.random() * 50);   
+            this.size = Math.random() * 8 + 6;  
+            const colors = ['#2d6a4f', '#52b788', '#95d5b2', '#ffa502', '#3498db', '#9b59b6'];  
+            this.color = colors[Math.floor(Math.random() * colors.length)];  
+            this.vx = Math.random() * 2 - 1;   
+            this.vy = Math.random() * 3 + 2;   
+            this.rotation = Math.random() * 360;  
+            this.rotationSpeed = Math.random() * 4 - 2;  
+            this.wobbleSpeed = Math.random() * 0.05 + 0.02;  
+            this.opacity = 1;  
+        }  
+        update() {  
+            this.y += this.vy;  
+            this.x += this.vx + Math.sin(this.y * this.wobbleSpeed) * 0.5;  
+            this.rotation += this.rotationSpeed;  
+            if (this.y > canvas.height - 100) this.opacity -= 0.015;  
+        }  
+        draw() {  
+            ctx.save();  
+            ctx.translate(this.x, this.y);  
+            ctx.rotate(this.rotation * Math.PI / 180);  
+            ctx.globalAlpha = Math.max(0, this.opacity);  
+            ctx.fillStyle = this.color;  
+            ctx.fillRect(-this.size / 2, -this.size / 4, this.size, this.size / 2);  
+            ctx.restore();  
+        }  
+    }  
+
+    function triggerConfetti() {  
+        confettiParticles = [];  
+        if(animationFrameId) cancelAnimationFrame(animationFrameId);  
+        for (let i = 0; i < 120; i++) confettiParticles.push(new ConfettiParticle());  
+        animateConfetti();  
+    }  
+
+    function animateConfetti() {  
+        ctx.clearRect(0, 0, canvas.width, canvas.height);  
+        confettiParticles = confettiParticles.filter(p => p.opacity > 0 && p.y < canvas.height + 10);  
+        confettiParticles.forEach(p => { p.update(); p.draw(); });  
+        if (confettiParticles.length > 0) animationFrameId = requestAnimationFrame(animateConfetti);  
+    }  
+
+    function initGame() {  
+        isPuzzleMode = false;  
+        firstSelected = null;  
+        score = 0;  
+        foundWords = [];  
+        hintsLeft = 2;   
+        if(animationFrameId) cancelAnimationFrame(animationFrameId);  
+        ctx.clearRect(0, 0, canvas.width, canvas.height);  
+          
+        document.getElementById('gameTitle').innerText = "Cari Kata Hijau";  
+        document.getElementById('themeSelector').style.display = 'flex';  
+        document.getElementById('puzzleSelector').style.display = 'none';  
+        document.getElementById('grid').style.display = 'grid';  
+        document.getElementById('puzzleGrid').style.display = 'none';  
+        document.getElementById('wordList').style.display = 'flex';  
+        document.getElementById('controlRow').style.display = 'flex';  
+          
+        const toggleBtn = document.getElementById('btnToggleMode');  
+        toggleBtn.innerText = "🧩 Main Mode Puzzle";  
+        toggleBtn.className = "btn-mode-pink";  
+
+        const infoPanel = document.getElementById('infoPanel');  
+        infoPanel.className = "info-panel";  
+        document.getElementById('infoTitle').innerText = "Petunjuk";  
+        document.getElementById('infoText').innerText = "Tap huruf PERTAMA lalu tap huruf TERAKHIR dari kata peduli sampah yang kamu temukan!";  
+          
+        updateScoreBoard();  
+        updateHintButton();  
+        renderGrid();  
+        renderWordList();  
+    }  
+
+    function switchTheme(themeName) {  
+        document.getElementById('btn-prinsip3r').classList.toggle('active', themeName === 'prinsip3r');  
+        document.getElementById('btn-aksihijau').classList.toggle('active', themeName === 'aksihijau');  
+        activeTheme = themeName;  
+        playSoundClick();  
+        initGame();  
+    }  
+
+    function switchPuzzleImage(puzzleName) {  
+        document.getElementById('btn-puz1').classList.toggle('active', puzzleName === 'organik');  
+        document.getElementById('btn-puz2').classList.toggle('active', puzzleName === 'anorganik');  
+        activePuzzle = puzzleName;  
+        playSoundClick();  
+          
+        const currentPuz = puzzleThemes[activePuzzle];  
+        document.getElementById('gameTitle').innerText = currentPuz.title;  
+        document.getElementById('infoTitle').innerText = currentPuz.descTitle;  
+        document.getElementById('infoText').innerText = currentPuz.descText;  
+
+        generatePuzzle();  
+    }  
+
+    function updateScoreBoard() {  
+        const totalWords = Object.keys(gameThemes[activeTheme].words).length;  
+        let blocks = "";  
+        for(let i = 0; i < totalWords; i++) {  
+            blocks += (i < score) ? "🟩" : "⬜";  
+        }  
+        document.getElementById('scoreBar').innerText = `Progress: ${blocks} ${score}/${totalWords}`;  
+    }  
+
+    function updateHintButton() {  
+        const hintBtn = document.getElementById('hintBtn');  
+        if (hintsLeft > 0) {  
+            hintBtn.innerText = `💡 Hint (${hintsLeft})`;  
+            hintBtn.disabled = false;  
+        } else {  
+            hintBtn.innerText = `❌ Habis`;  
+            hintBtn.disabled = true;  
+        }  
+    }  
+
+    function renderGrid() {  
+        const gridContainer = document.getElementById('grid');  
+        gridContainer.innerHTML = '';  
+        const currentGrid = gameThemes[activeTheme].grid;  
+          
+        for (let r = 0; r < 15; r++) {  
+            for (let c = 0; c < 15; c++) {  
+                const cell = document.createElement('div');  
+                cell.classList.add('cell');  
+                cell.innerText = currentGrid[r][c];  
+                cell.dataset.id = `${r}-${c}`;  
+                cell.addEventListener('click', () => handleCellClick(cell, r, c));  
+                gridContainer.appendChild(cell);  
+            }  
+        }  
+    }  
+
+    function renderWordList() {  
+        const listContainer = document.getElementById('wordList');  
+        listContainer.innerHTML = '';  
+        const currentWords = gameThemes[activeTheme].words;  
+        Object.keys(currentWords).forEach(word => {  
+            const item = document.createElement('div');  
+            item.classList.add('word-item');  
+            item.id = `w-${word}`;  
+            item.innerText = `⬜ ${word}`;  
+            listContainer.appendChild(item);  
+        });  
+    }  
+
+    function useHint() {  
+        if (hintsLeft <= 0) return;   
+        playSoundClick();  
+        clearHintHighlights();  
+        const currentWords = gameThemes[activeTheme].words;  
+        const remaining = Object.keys(currentWords).filter(w => !foundWords.includes(w));  
+          
+        if(remaining.length > 0) {  
+            const targetWord = remaining[0];  
+            const startCoords = currentWords[targetWord].coords[0];  
+            const targetCell = document.querySelector(`[data-id="${startCoords[0]}-${startCoords[1]}"]`);  
+            if(targetCell) {  
+                targetCell.classList.add('hint-highlight');  
+                hintsLeft--;   
+                updateHintButton();  
+            }  
+        }  
+    }  
+
+    function clearHintHighlights() {  
+        document.querySelectorAll('.hint-highlight').forEach(el => el.classList.remove('hint-highlight'));  
+    }  
+
+    function handleCellClick(cell, r, c) {  
+        clearHintHighlights();  
+        if (cell.classList.contains('found') && !firstSelected) return;  
+        playSoundClick();  
+
+        if (!firstSelected) {  
+            firstSelected = { cell, r, c };  
+            cell.classList.add('selected');  
+        } else {  
+            const r1 = firstSelected.r;  
+            const c1 = firstSelected.c;  
+            const r2 = r;  
+            const c2 = c;  
+
+            let detectedWord = null;  
+            const currentWords = gameThemes[activeTheme].words;  
+
+            for (const [word, data] of Object.entries(currentWords)) {  
+                const start = data.coords[0];  
+                const end = data.coords[1];  
+                if (  
+                    (start[0] === r1 && start[1] === c1 && end[0] === r2 && end[1] === c2) ||  
+                    (end[0] === r1 && end[1] === c1 && start[0] === r2 && start[1] === c2)  
+                ) {  
+                    detectedWord = word;  
+                    break;  
+                }  
+            }  
+
+            if (detectedWord && !foundWords.includes(detectedWord)) {  
+                playSoundSuccess();  
+                const wordColor = currentWords[detectedWord].color;  
+                colorCorrectWord(r1, c1, r2, c2, wordColor);  
+                foundWords.push(detectedWord);  
+
+                const targetItem = document.getElementById(`w-${detectedWord}`);  
+                targetItem.classList.add('found');  
+                targetItem.style.borderColor = wordColor;  
+                targetItem.style.background = wordColor + "22";  
+                targetItem.innerText = `✅ ${detectedWord}`;  
+
+                document.getElementById('infoTitle').innerText = detectedWord;  
+                document.getElementById('infoText').innerText = currentWords[detectedWord].desc;  
+
+                score++;  
+                updateScoreBoard();  
+
+                if (score === Object.keys(currentWords).length) {  
+                    setTimeout(() => {  
+                        document.getElementById('winMessage').innerText = "Kamu berhasil menemukan semua kata aksi pengurangan sampah!";  
+                        document.getElementById('winOverlay').style.display = 'flex';  
+                        triggerConfetti();   
+                        setTimeout(() => {  
+                            document.getElementById('winOverlay').style.display = 'none';  
+                            initGame();   
+                        }, 2200);  
+                    }, 600);  
+                }  
+            } else {  
+                firstSelected.cell.classList.remove('selected');  
+            }  
+            firstSelected = null;  
+        }  
+    }  
+
+    function colorCorrectWord(r1, c1, r2, c2, colorHex) {  
+        const rowStep = r2 === r1 ? 0 : (r2 > r1 ? 1 : -1);  
+        const colStep = c2 === c1 ? 0 : (c2 > c1 ? 1 : -1);  
+        let currR = r1; let currC = c1;  
+        while (true) {  
+            const cellTarget = document.querySelector(`[data-id="${currR}-${currC}"]`);  
+            if(cellTarget) {  
+                cellTarget.classList.remove('selected');  
+                cellTarget.classList.add('found');  
+                cellTarget.style.backgroundColor = colorHex;  
+                cellTarget.classList.add('flash-anim');  
+            }  
+            if (currR === r2 && currC === c2) break;  
+            currR += rowStep; currC += colStep;  
+        }  
+    }  
+
+    function openKamus() {  
+        playSoundClick();  
+        const currentThemeData = gameThemes[activeTheme];  
+        document.getElementById('kamusTitle').innerText = `📖 Penjelasan (${currentThemeData.title})`;  
+        const contentContainer = document.getElementById('kamusContent');  
+        contentContainer.innerHTML = '';  
+
+        for (const [word, data] of Object.entries(currentThemeData.words)) {  
+            const item = document.createElement('div');  
+            item.classList.add('kamus-item');  
+            const wordTitle = document.createElement('div');  
+            wordTitle.classList.add('kamus-word');  
+            wordTitle.innerText = word;  
+            const wordDesc = document.createElement('div');  
+            wordDesc.innerText = data.desc;  
+            item.appendChild(wordTitle); item.appendChild(wordDesc);  
+            contentContainer.appendChild(item);  
+        }  
+        document.getElementById('kamusOverlay').style.display = 'flex';  
+    }  
+
+    function closeKamus() { playSoundClick(); document.getElementById('kamusOverlay').style.display = 'none'; }  
+
+    function handleModeToggle() {  
+        if (!isPuzzleMode) enablePuzzleMode();  
+        else initGame();  
+    }  
+
+    function enablePuzzleMode() {  
+        playSoundClick();  
+        isPuzzleMode = true;  
+          
+        document.getElementById('themeSelector').style.display = 'none';  
+        document.getElementById('puzzleSelector').style.display = 'flex';  
+        document.getElementById('grid').style.display = 'none';  
+        document.getElementById('wordList').style.display = 'none';  
+        document.getElementById('controlRow').style.display = 'none';  
+          
+        const toggleBtn = document.getElementById('btnToggleMode');  
+        toggleBtn.innerText = "🔤 Kembali ke Cari Kata";  
+        toggleBtn.className = "btn-mode-pink back-mode";  
+          
+        document.getElementById('puzzleGrid').style.display = 'grid';  
+          
+        const currentPuz = puzzleThemes[activePuzzle];  
+        document.getElementById('gameTitle').innerText = currentPuz.title;  
+          
+        const infoPanel = document.getElementById('infoPanel');  
+        infoPanel.className = "info-panel puzzle-info";  
+        document.getElementById('infoTitle').innerText = currentPuz.descTitle;  
+        document.getElementById('infoText').innerText = currentPuz.descText;  
+          
+        generatePuzzle();  
+    }  
+
+    function generatePuzzle() {  
+        do {  
+            puzzleState = [0, 1, 2, 3, 4, 5, 6, 7, 8].sort(() => Math.random() - 0.5);  
+        } while (!isSolvable(puzzleState) || isPuzzleCorrect());  
+        renderPuzzle();  
+    }  
+
+    function isSolvable(arr) {  
+        let inversions = 0;  
+        for (let i = 0; i < arr.length - 1; i++) {  
+            for (let j = i + 1; j < arr.length; j++) {  
+                if (arr[i] !== 8 && arr[j] !== 8 && arr[i] > arr[j]) inversions++;  
+            }  
+        }  
+        return inversions % 2 === 0;  
+    }  
+
+    function renderPuzzle() {  
+        const pGrid = document.getElementById('puzzleGrid');  
+        pGrid.innerHTML = '';  
+        const currentPuz = puzzleThemes[activePuzzle];  
+          
+        puzzleState.forEach((val, idx) => {  
+            const piece = document.createElement('div');  
+            piece.classList.add('puzzle-piece');  
+              
+            if (val === 8) {  
+                piece.classList.add('empty');  
+            } else {  
+                piece.style.backgroundImage = `url('${currentPuz.image}')`;  
+                const row = Math.floor(val / 3);  
+                const col = val % 3;  
+                piece.style.backgroundPosition = `${col * 50}% ${row * 50}%`;  
+                piece.addEventListener('click', () => movePuzzlePiece(idx));  
+            }  
+            pGrid.appendChild(piece);  
+        });  
+    }  
+
+    function movePuzzlePiece(idx) {  
+        const emptyIdx = puzzleState.indexOf(8);  
+        const validMoves = [  
+            idx - 1 === emptyIdx && idx % 3 !== 0,   
+            idx + 1 === emptyIdx && idx % 3 !== 2,   
+            idx - 3 === emptyIdx,                    
+            idx + 3 === emptyIdx                     
+        ];  
+          
+        if (validMoves.some(move => move)) {  
+            playSoundClick();  
+            [puzzleState[idx], puzzleState[emptyIdx]] = [puzzleState[emptyIdx], puzzleState[idx]];  
+            renderPuzzle();  
+              
+            if (isPuzzleCorrect()) {  
+                setTimeout(() => {  
+                    playSoundSuccess();  
+                    document.getElementById('winMessage').innerText = `Hebat! Kamu berhasil menyusun ${puzzleThemes[activePuzzle].title}.`;  
+                    document.getElementById('winOverlay').style.display = 'flex';  
+                    triggerConfetti();  
+                      
+                    setTimeout(() => {  
+                        document.getElementById('winOverlay').style.display = 'none';  
+                        initGame();  
+                    }, 2500);  
+                }, 300);  
+            }  
+        }  
+    }  
+
+    function isPuzzleCorrect() {  
+        return puzzleState.every((val, index) => val === correctPuzzleState[index]);  
+    }  
+
+    initGame();  
+</script>  
+</body>  
+</html>
